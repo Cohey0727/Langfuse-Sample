@@ -41,10 +41,11 @@ ${factsSummary}
 
 Evaluate the completeness of this research.`
 
-  const response = await callModel('gapAnalyzer', [
-    new SystemMessage(systemPrompt),
-    new HumanMessage(userPrompt),
-  ])
+  const response = await callModel(
+    'gapAnalyzer',
+    [new SystemMessage(systemPrompt), new HumanMessage(userPrompt)],
+    state.traceId,
+  )
 
   const jsonMatch = response.match(/\{[\s\S]*\}/)
   if (!jsonMatch) {

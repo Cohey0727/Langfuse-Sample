@@ -1,4 +1,4 @@
-import type { Job, JobInput, JobProgress, JobStatus } from './types'
+import type { Job, JobInput, JobProgress, JobStatus, TokenUsage } from './types'
 import * as repo from '../../db/repository'
 
 export async function createJob(
@@ -34,6 +34,10 @@ export async function failJob(jobId: string, error: string): Promise<Job | undef
 
 export async function getAllJobs(): Promise<readonly Job[]> {
   return repo.getAllJobs()
+}
+
+export async function updateJobTokenUsage(jobId: string, tokenUsage: TokenUsage): Promise<void> {
+  return repo.updateJobTokenUsage(jobId, tokenUsage)
 }
 
 export async function clearAllJobs(): Promise<void> {

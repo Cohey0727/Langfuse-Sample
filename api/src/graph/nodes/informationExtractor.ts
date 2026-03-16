@@ -56,10 +56,11 @@ ${searchData}
 
 Extract key facts from these search results.`
 
-  const response = await callModel('informationExtractor', [
-    new SystemMessage(systemPrompt),
-    new HumanMessage(userPrompt),
-  ])
+  const response = await callModel(
+    'informationExtractor',
+    [new SystemMessage(systemPrompt), new HumanMessage(userPrompt)],
+    state.traceId,
+  )
 
   const jsonMatch = response.match(/\{[\s\S]*\}/)
   if (!jsonMatch) {

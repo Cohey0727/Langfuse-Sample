@@ -46,10 +46,11 @@ We already have ${state.extractedFacts.length} facts collected.
 Generate NEW queries that specifically address the identified gaps.
 Do NOT repeat previous search queries.`
 
-  const response = await callModel('queryPlanner', [
-    new SystemMessage(systemPrompt),
-    new HumanMessage(userPrompt),
-  ])
+  const response = await callModel(
+    'queryPlanner',
+    [new SystemMessage(systemPrompt), new HumanMessage(userPrompt)],
+    state.traceId,
+  )
 
   const jsonMatch = response.match(/\{[\s\S]*\}/)
   if (!jsonMatch) {

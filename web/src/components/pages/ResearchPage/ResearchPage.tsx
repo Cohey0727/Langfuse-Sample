@@ -98,6 +98,16 @@ const ResearchStatus = ({ job, sources }: ResearchStatusProps) => {
             <span className={styles.statusStatLabel}>Nodes</span>
             <span className={styles.statusStatValue}>{completedCount} / 8</span>
           </Col>
+          {job.tokenUsage.totalTokens > 0 && (
+            <Col align="center" gap="xs">
+              <span className={styles.statusStatLabel}>Tokens</span>
+              <span className={styles.statusStatValue}>
+                {job.tokenUsage.totalTokens >= 1000
+                  ? `${(job.tokenUsage.totalTokens / 1000).toFixed(1)}K`
+                  : job.tokenUsage.totalTokens}
+              </span>
+            </Col>
+          )}
         </Row>
 
         {sources.length > 0 && (

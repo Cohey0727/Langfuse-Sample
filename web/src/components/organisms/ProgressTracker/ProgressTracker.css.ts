@@ -69,6 +69,34 @@ const styles = {
     height: '40px',
     backgroundColor: theme.colors.border,
   }),
+
+  modelBreakdown: style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.space.xs,
+    padding: `${theme.space.sm} ${theme.space.md}`,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.borderRadius.md,
+  }),
+
+  modelRow: style({
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.space.md,
+  }),
+
+  modelName: style({
+    fontSize: theme.fontSizes.xs,
+    fontWeight: theme.fontWeights.medium,
+    color: theme.colors.subText,
+  }),
+
+  modelTokens: style({
+    fontSize: theme.fontSizes.xs,
+    color: theme.colors.description,
+    fontFamily: theme.fonts.mono,
+  }),
 }
 
 export default styles

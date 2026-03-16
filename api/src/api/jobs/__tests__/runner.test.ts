@@ -58,6 +58,7 @@ vi.mock('../../../db/repository', () => ({
   clearAllJobs: vi.fn(async () => mockJobs.clear()),
   saveSearchResults: vi.fn(async () => {}),
   saveExtractedFacts: vi.fn(async () => {}),
+  updateJobTokenUsage: vi.fn(async () => {}),
 }))
 
 vi.mock('../../../graph/index', () => ({

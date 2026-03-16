@@ -42,6 +42,18 @@ const styles = {
     },
   }),
 
+  historyLink: style({
+    fontSize: theme.fontSizes.sm,
+    fontWeight: theme.fontWeights.medium,
+    color: theme.colors.description,
+    textDecoration: 'none',
+    transition: `color ${theme.transitions.fast}`,
+    ':hover': {
+      color: theme.colors.primary,
+      textDecoration: 'none',
+    },
+  }),
+
   main: style({
     flex: 1,
     overflow: 'hidden',

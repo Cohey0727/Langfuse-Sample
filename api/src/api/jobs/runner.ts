@@ -1,7 +1,15 @@
 import { buildResearchGraph } from '../../graph/index'
 import { flushLangfuse, createTrace } from '../../observability/langfuse'
+import { startUsageTracking, stopUsageTracking } from '../../llm/router'
 import type { NodeName } from './types'
-import { getJob, updateJobStatus, updateJobProgress, completeJob, failJob } from './store'
+import {
+  getJob,
+  updateJobStatus,
+  updateJobProgress,
+  completeJob,
+  failJob,
+  updateJobTokenUsage,
+} from './store'
 import { saveSearchResults, saveExtractedFacts, getParentJobContext } from '../../db/repository'
 
 const KNOWN_NODES: readonly NodeName[] = [
@@ -53,17 +61,18 @@ export async function executeResearchJob(
   },
 ): Promise<void> {
   let currentIteration = 1
+  const traceId = crypto.randomUUID()
 
   try {
     await updateJobStatus(jobId, 'running')
 
     const enrichedContext = await buildUserContext(input.userContext, input.parentJobId)
-
-    const traceId = crypto.randomUUID()
     createTrace({
       name: 'stock-research-web',
       metadata: { jobId, ...input },
     })
+
+    startUsageTracking(traceId)
 
     const graph = buildResearchGraph()
 
@@ -139,9 +148,14 @@ export async function executeResearchJob(
       }
     }
 
+    const tokenUsage = stopUsageTracking(traceId)
+    await updateJobTokenUsage(jobId, tokenUsage)
+
     await flushLangfuse()
     await completeJob(jobId, finalReport)
   } catch (error) {
+    const tokenUsage = stopUsageTracking(traceId)
+    await updateJobTokenUsage(jobId, tokenUsage)
     const message = error instanceof Error ? error.message : 'Unknown error'
     await failJob(jobId, message)
   }

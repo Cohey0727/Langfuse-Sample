@@ -25,6 +25,20 @@ export interface JobInput {
   readonly maxIterations: number
 }
 
+export interface ModelUsage {
+  readonly promptTokens: number
+  readonly completionTokens: number
+  readonly totalTokens: number
+}
+
+export interface TokenUsage {
+  readonly promptTokens: number
+  readonly completionTokens: number
+  readonly totalTokens: number
+  readonly estimatedCost: number
+  readonly byModel: Readonly<Record<string, ModelUsage>>
+}
+
 export interface Job {
   readonly jobId: string
   readonly status: JobStatus
@@ -33,6 +47,7 @@ export interface Job {
   readonly parentJobId: string | null
   readonly result: string | null
   readonly error: string | null
+  readonly tokenUsage: TokenUsage
   readonly createdAt: string
   readonly updatedAt: string
 }

@@ -1,0 +1,67 @@
+Codemap Update Report
+=====================
+Date: 2026-03-16
+Overall Diff: ~63%
+
+File-by-File Changes
+--------------------
+
+architecture.md  [~60% changed]
+  ADDED:
+    - Frontend tech stack (React 19, Vite 8, Vanilla Extract)
+    - Infrastructure section (Docker Compose, Caddy reverse proxy)
+    - HTTP API flow (POST/GET /api/research, job lifecycle)
+    - HTTP entry point (api/src/api/main.ts)
+    - Frontend dependency graph (main.tsx → App → components → api/client)
+    - Async job pattern description
+  UPDATED:
+    - System type: "CLI-only pipeline" → "Full-stack application"
+    - Module dependency graph: added API layer (routes, middleware, jobs)
+    - File count: updated to reflect web/ and api/src/api/ additions
+    - Key patterns: added async jobs, component hierarchy
+
+backend.md  [~50% changed]
+  ADDED:
+    - HTTP API Layer section (main.ts, server.ts)
+    - Routes table (health, research POST/GET)
+    - Middleware section (cors, errorHandler)
+    - Schemas section (researchRequestSchema)
+    - Job System section (types, store, runner)
+  UNCHANGED:
+    - Graph layer (state, index, nodes table)
+    - LLM layer (clients, router)
+    - Tools layer (all 9 tools)
+    - Observability (langfuse)
+    - Config
+
+frontend.md  [~100% changed - complete rewrite]
+  REMOVED:
+    - "No frontend exists" notice
+    - CLI-only interface description
+  ADDED:
+    - Full React 19 SPA structure
+    - API client (startResearch, getResearchJob)
+    - Types (mirrored from backend)
+    - useResearchJob hook (polling, lifecycle)
+    - Component hierarchy (Layout → Page → Organisms → Atoms)
+    - 8 atom components (Button, Input, Card, etc.)
+    - 3 organism components (ResearchForm, ProgressTracker, ReportViewer)
+    - Vanilla Extract theme system
+    - Styling documentation
+
+data.md  [~40% changed]
+  ADDED:
+    - Job System Types section (Job, JobInput, JobProgress, NodeName)
+    - API Request Schema (researchRequestSchema with Zod)
+    - Updated data flow: includes HTTP job lifecycle
+    - Storage section: jobs in-memory, Langfuse PostgreSQL
+  UPDATED:
+    - Data flow diagram: added browser → job → graph flow
+    - Storage: "No persistent storage" → documented in-memory + Langfuse DB
+  UNCHANGED:
+    - SearchResult, ResearchPlan, ExtractedFact interfaces
+    - Graph State table
+    - External API response types (Polygon, FMP, Social)
+
+Source files analyzed: ~65
+Previous version: 2026-03-16 (CLI-only)

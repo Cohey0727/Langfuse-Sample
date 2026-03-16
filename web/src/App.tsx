@@ -1,6 +1,6 @@
 import { Route, Switch } from 'wouter'
 import { RootLayout } from '@components/layouts'
-import { HomePage, ResearchPage } from '@components/pages'
+import { HomePage, ResearchPage, HistoryPage } from '@components/pages'
 
 export const App = () => {
   return (
@@ -8,6 +8,7 @@ export const App = () => {
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/research/:jobId" component={ResearchPage} />
+        <Route path="/history" component={HistoryPage} />
       </Switch>
     </RootLayout>
   )

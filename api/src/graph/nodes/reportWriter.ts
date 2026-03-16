@@ -64,10 +64,11 @@ Research was conducted over ${state.iterationCount} iteration(s), gathering ${st
 Organized Facts:
 ${organizedFacts}`
 
-  const report = await callModel('reportWriter', [
-    new SystemMessage(systemPrompt),
-    new HumanMessage(userPrompt),
-  ])
+  const report = await callModel(
+    'reportWriter',
+    [new SystemMessage(systemPrompt), new HumanMessage(userPrompt)],
+    state.traceId,
+  )
 
   return { finalReport: report }
 }

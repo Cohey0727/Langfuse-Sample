@@ -1,5 +1,5 @@
 import { getDb } from './client'
-import type { Job, JobInput, JobProgress, JobStatus, NodeName } from '../api/jobs/types'
+import type { Job, JobInput, JobProgress, JobStatus, NodeName, TokenUsage } from '../api/jobs/types'
 import type { SearchResult } from '../tools/types'
 
 interface JobRow {
@@ -16,6 +16,7 @@ interface JobRow {
   parent_job_id: string | null
   result: string | null
   error: string | null
+  token_usage: string
   created_at: string
   updated_at: string
 }
@@ -31,6 +32,26 @@ function parseJsonArray(value: unknown): string[] {
     }
   }
   return []
+}
+
+function parseTokenUsage(value: unknown): TokenUsage {
+  const empty: TokenUsage = {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    estimatedCost: 0,
+    byModel: {},
+  }
+  if (!value || (typeof value === 'string' && value === '{}')) return empty
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value) as TokenUsage
+    } catch {
+      return empty
+    }
+  }
+  if (typeof value === 'object') return value as TokenUsage
+  return empty
 }
 
 function rowToJob(row: JobRow): Job {
@@ -53,6 +74,7 @@ function rowToJob(row: JobRow): Job {
     parentJobId: row.parent_job_id,
     result: row.result,
     error: row.error,
+    tokenUsage: parseTokenUsage(row.token_usage),
     createdAt: new Date(row.created_at).toISOString(),
     updatedAt: new Date(row.updated_at).toISOString(),
   }
@@ -128,6 +150,14 @@ export async function failJob(jobId: string, error: string): Promise<Job | undef
     RETURNING *
   `
   return row ? rowToJob(row) : undefined
+}
+
+export async function updateJobTokenUsage(jobId: string, tokenUsage: TokenUsage): Promise<void> {
+  const sql = getDb()
+  await sql`
+    UPDATE jobs SET token_usage = ${JSON.stringify(tokenUsage)}::jsonb, updated_at = NOW()
+    WHERE job_id = ${jobId}
+  `
 }
 
 export async function saveSearchResults(

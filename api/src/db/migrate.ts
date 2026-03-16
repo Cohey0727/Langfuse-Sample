@@ -52,6 +52,10 @@ export async function migrate(): Promise<void> {
   `
 
   await sql`
+    ALTER TABLE jobs ADD COLUMN IF NOT EXISTS token_usage JSONB NOT NULL DEFAULT '{}'
+  `
+
+  await sql`
     CREATE INDEX IF NOT EXISTS idx_jobs_parent_job_id ON jobs(parent_job_id)
   `
 
