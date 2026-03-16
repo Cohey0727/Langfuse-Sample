@@ -1,0 +1,6 @@
+procs:
+  docker:
+    cmd: ["docker", "compose", "up"]
+  web:
+    cmd: ["bun", "run", "dev"]
+    cwd: "web"

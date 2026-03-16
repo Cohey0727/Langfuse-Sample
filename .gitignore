@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+coverage/
+.langfuse/
+bun.lockb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Frontend
+web/dist/
+web/node_modules/
+
+# Docker
+caddy_data/
+caddy_config/
+
+.playwright-mcp

@@ -1,0 +1,18 @@
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "api/src/**/*.ts"
+      root: "api/"
+      run: bunx eslint {staged_files}
+    format:
+      glob: "api/src/**/*.ts"
+      run: bunx prettier --check {staged_files}
+
+pre-push:
+  parallel: true
+  commands:
+    typecheck:
+      run: cd api && bun run typecheck
+    test:
+      run: cd api && bun run test
