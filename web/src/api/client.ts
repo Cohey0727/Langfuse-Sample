@@ -40,3 +40,13 @@ export async function getResearchSources(jobId: string): Promise<readonly Source
   const res = await request<{ sources: SourceEntry[] }>(`/research/${jobId}/sources`)
   return res.sources
 }
+
+export interface ResearchThread {
+  readonly root: Job
+  readonly children: readonly Job[]
+}
+
+export async function getResearchThreads(): Promise<readonly ResearchThread[]> {
+  const res = await request<{ threads: ResearchThread[] }>('/research')
+  return res.threads
+}

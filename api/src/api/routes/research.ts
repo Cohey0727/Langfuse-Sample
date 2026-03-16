@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { researchRequestSchema } from '../schemas/research'
-import { createJob, getJob } from '../jobs/store'
+import { createJob, getAllJobs, getJob } from '../jobs/store'
 import { executeResearchJob } from '../jobs/runner'
 import { executeDirectAnswer } from '../jobs/directAnswer'
 import { classifyIntent, type IntentType } from '../jobs/classifier'
@@ -65,6 +65,66 @@ research.post('/api/research', async (c) => {
     },
     202,
   )
+})
+
+research.get('/api/research', async (c) => {
+  const jobs = await getAllJobs()
+
+  // Group into threads: root jobs (no parent) become thread heads
+  // Child jobs are nested under their parent
+  const threadMap = new Map<
+    string,
+    { root: (typeof jobs)[number]; children: (typeof jobs)[number][] }
+  >()
+  const childJobIds = new Set<string>()
+
+  // First pass: identify all children
+  for (const job of jobs) {
+    if (job.parentJobId) {
+      childJobIds.add(job.jobId)
+    }
+  }
+
+  // Second pass: build threads
+  for (const job of jobs) {
+    if (!job.parentJobId) {
+      // Root job
+      if (!threadMap.has(job.jobId)) {
+        threadMap.set(job.jobId, { root: job, children: [] })
+      } else {
+        threadMap.get(job.jobId)!.root = job
+      }
+    } else {
+      // Find the root ancestor
+      let rootId = job.parentJobId
+      const visited = new Set<string>()
+      while (true) {
+        visited.add(rootId)
+        const parent = jobs.find((j) => j.jobId === rootId)
+        if (!parent || !parent.parentJobId || visited.has(parent.parentJobId)) break
+        rootId = parent.parentJobId
+      }
+
+      if (!threadMap.has(rootId)) {
+        const rootJob = jobs.find((j) => j.jobId === rootId)
+        threadMap.set(rootId, { root: rootJob!, children: [job] })
+      } else {
+        threadMap.get(rootId)!.children.push(job)
+      }
+    }
+  }
+
+  // Convert to array, sort children by created_at
+  const threads = Array.from(threadMap.values())
+    .map((t) => ({
+      ...t,
+      children: t.children.sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      ),
+    }))
+    .sort((a, b) => new Date(b.root.createdAt).getTime() - new Date(a.root.createdAt).getTime())
+
+  return c.json({ threads })
 })
 
 research.get('/api/research/:id', async (c) => {
