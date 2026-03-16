@@ -138,6 +138,13 @@ const styles = {
     WebkitBoxOrient: 'vertical',
   }),
 
+  metaCost: style({
+    fontSize: theme.fontSizes.xs,
+    fontWeight: theme.fontWeights.semibold,
+    color: theme.colors.success,
+    fontFamily: theme.fonts.mono,
+  }),
+
   threadCount: style({
     fontSize: theme.fontSizes.xs,
     color: theme.colors.primary,

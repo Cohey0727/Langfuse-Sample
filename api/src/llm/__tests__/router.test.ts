@@ -38,7 +38,8 @@ vi.mock('../clients.js', () => ({
   }),
 }))
 
-vi.mock('../../observability/langfuse.js', () => ({
+vi.mock('../../observability/langfuse', () => ({
+  getLangfuse: vi.fn(() => null),
   createGeneration: vi.fn(() => null),
   endGeneration: vi.fn(),
 }))

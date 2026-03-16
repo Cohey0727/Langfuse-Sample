@@ -102,6 +102,7 @@ export const HistoryPage = () => {
             const root = thread.root
             const children = thread.children
             const latestJob = children.length > 0 ? children[children.length - 1] : root
+            const threadUsage = getThreadTokenUsage(thread)
 
             return (
               <Card
@@ -147,6 +148,16 @@ export const HistoryPage = () => {
                     <span className={styles.metaItem}>
                       Sources: <span className={styles.metaValue}>{root.progress.sourceCount}</span>
                     </span>
+                    {threadUsage.totalTokens > 0 && (
+                      <span className={styles.metaItem}>
+                        Tokens: <span className={styles.metaValue}>{formatTokens(threadUsage.totalTokens)}</span>
+                      </span>
+                    )}
+                    {threadUsage.estimatedCost > 0 && (
+                      <span className={styles.metaCost}>
+                        {formatCost(threadUsage.estimatedCost)}
+                      </span>
+                    )}
                     {children.length > 0 && (
                       <span className={styles.threadCount}>
                         +{children.length} follow-up{children.length > 1 ? 's' : ''}

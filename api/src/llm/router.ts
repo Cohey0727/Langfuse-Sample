@@ -1,6 +1,7 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import type { BaseMessage } from '@langchain/core/messages'
-import { createClientForNode } from './clients.js'
+import { createClientForNode } from './clients'
+import { getLangfuse } from '../observability/langfuse'
 import type { ModelUsage, TokenUsage } from '../api/jobs/types'
 
 export type NodeName = 'queryPlanner' | 'informationExtractor' | 'gapAnalyzer' | 'reportWriter'
@@ -89,6 +90,17 @@ export async function callModel(
   traceId?: string,
 ): Promise<string> {
   const { client, modelName } = getClient(node)
+  const langfuse = getLangfuse()
+
+  const trace = langfuse && traceId ? langfuse.trace({ id: traceId, name: 'stock-research' }) : null
+
+  const generation = trace
+    ? trace.generation({
+        name: node,
+        model: modelName,
+        input: messages.map((m) => ({ role: m._getType(), content: m.content })),
+      })
+    : null
 
   const response = await client.invoke(messages)
   const content =
@@ -99,6 +111,17 @@ export async function callModel(
     promptTokens: usage?.input_tokens ?? 0,
     completionTokens: usage?.output_tokens ?? 0,
     totalTokens: usage?.total_tokens ?? 0,
+  }
+
+  if (generation) {
+    generation.end({
+      output: content,
+      usage: {
+        promptTokens: usageData.promptTokens,
+        completionTokens: usageData.completionTokens,
+        totalTokens: usageData.totalTokens,
+      },
+    })
   }
 
   if (traceId) {

@@ -20,7 +20,11 @@ export function getLangfuse(): Langfuse | null {
   return langfuseInstance
 }
 
-export function createTrace(params: { name: string; metadata?: Record<string, unknown> }) {
+export function createTrace(params: {
+  id?: string
+  name: string
+  metadata?: Record<string, unknown>
+}) {
   const langfuse = getLangfuse()
   if (!langfuse) return null
   return langfuse.trace(params)

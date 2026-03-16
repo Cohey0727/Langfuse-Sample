@@ -68,6 +68,7 @@ export async function executeResearchJob(
 
     const enrichedContext = await buildUserContext(input.userContext, input.parentJobId)
     createTrace({
+      id: traceId,
       name: 'stock-research-web',
       metadata: { jobId, ...input },
     })
